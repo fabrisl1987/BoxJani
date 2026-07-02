@@ -1,0 +1,18 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PlanillaMensual from '../components/PlanillaMensual';
+import { db } from '../db';
+import { students, payments } from '../db/schema';
+
+const allStudents = await db.select().from(students);
+const allPayments = await db.select().from(payments);
+---
+
+<Layout title="Planilla Mensual">
+	<div class="page-header">
+		<h1 class="page-title">Planilla Mensual de Pagos</h1>
+	</div>
+
+	<!-- Componente React Isla: Listado interactivo y registro de pagos -->
+	<PlanillaMensual client:load initialStudents={allStudents} initialPayments={allPayments} />
+</Layout>

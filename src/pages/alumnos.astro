@@ -1,0 +1,25 @@
+---
+import Layout from '../layouts/Layout.astro';
+import StudentsList from '../components/StudentsList';
+import { db } from '../db';
+import { students, payments } from '../db/schema';
+
+// Cargar todos los alumnos y sus pagos para enviarlos al componente React
+const allStudents = await db.select().from(students);
+const allPayments = await db.select().from(payments);
+
+// Anidar pagos en cada estudiante para fácil visualización
+const studentsWithPayments = allStudents.map(student => ({
+  ...student,
+  payments: allPayments.filter(p => p.studentId === student.id).sort((a, b) => b.month - a.month)
+}));
+---
+
+<Layout title="Alumnos">
+	<div class="page-header">
+		<h1 class="page-title">Gestión de Alumnos</h1>
+	</div>
+
+	<!-- Componente React Isla: Listado interactivo, Búsqueda y Modal -->
+	<StudentsList client:load initialStudents={studentsWithPayments} />
+</Layout>
